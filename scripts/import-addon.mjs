@@ -64,7 +64,7 @@ function categorize(info, name) {
   if (/\b(Rod|Key)$/i.test(name) || c === 13) return { group: "tool" };          // enchanting rods, skeleton keys
   if (c === 4) return { group: "armor", armor: ARMOR[sc] || "misc", slot: SLOT[equipLoc] || null };
   if (c === 2) { const [weapon, hands] = WEAPON[sc] || ["other", null]; return { group: "weapon", weapon, hands }; }
-  if (c === 0 && (sc === 6 || sc === 8)) return { group: "enhance" };              // stones, spikes, spurs, chains
+  if (c === 0 && (sc === 6 || sc === 8)) return { group: "enhance" };              // Blizzard's "Item Enhancement": stones, spikes, spurs, counterweights
   if (c === 7) return { group: "material" };                                         // grinding stones, parts
   return { group: "other" };
 }
