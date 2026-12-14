@@ -15,7 +15,7 @@
      "id": 164,
      "name": "Blacksmithing",
      "secondary": false,
-     "spec": null,
+     "spec": "Armorsmith",
      "tiers": [
       {
        "id": 164,
