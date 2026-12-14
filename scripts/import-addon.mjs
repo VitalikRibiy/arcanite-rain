@@ -77,14 +77,18 @@ const wh = await readJson(WH_CACHE, {});
 const whBase = "https://nether.wowhead.com/" + (config.wowhead?.match(/wowhead\.com\/([a-z-]+)/)?.[1] || "forever") + "/tooltip/";
 async function wowhead(kind, id) {
   const key = `${kind}:${id}`;
-  if (wh[key]) return wh[key];
+  if (wh[key] && (kind !== "item" || "bind" in wh[key])) return wh[key];
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const res = await fetch(whBase + `${kind}/${id}`, { headers: { "User-Agent": "recipe-page-builder" } });
       if (res.ok) {
         const j = await res.json();
         if (!j.name) return null;
-        return (wh[key] = { name: j.name, quality: j.quality ?? null, icon: j.icon || null });
+        // Binding, read from the tooltip: BoP items can't be traded, so the page can hide them.
+        const tip = j.tooltip || "";
+        const bind = /Binds when picked up/i.test(tip) ? "bop" : /Binds when equipped/i.test(tip) ? "boe"
+          : /Binds when used/i.test(tip) ? "bou" : null;
+        return (wh[key] = { name: j.name, quality: j.quality ?? null, icon: j.icon || null, bind });
       }
       if (res.status === 404) return null;
     } catch {}
@@ -161,7 +165,7 @@ for (const id of allIds) {
   if (s?.itemId) lookups.add(`item:${s.itemId}`); else lookups.add(`spell:${id}`);
   for (const rid of Object.keys(s?.reagents || {})) lookups.add(`item:${rid}`);
 }
-const todo = [...lookups].filter((k) => !wh[k]);
+const todo = [...lookups].filter((k) => !wh[k] || (k.startsWith("item:") && !("bind" in wh[k])));
 if (todo.length) console.log(`Looking up ${todo.length} names on Wowhead…`);
 await pool(todo, 4, async (k) => { const [kind, id] = k.split(":"); await wowhead(kind, id); });
 
@@ -177,6 +181,7 @@ for (const id of allIds) {
     name: info.name || `#${id}`,
     icon: info.icon || null,
     quality: info.quality ?? null,
+    bind: info.bind || null,
     item: s.itemId || null,
     spell: Number(id),
     qty: s.itemAmount || 1,

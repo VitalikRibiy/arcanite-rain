@@ -79,7 +79,10 @@
     padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line-soft); }
   label.chk:has(input:checked) { color: var(--new); border-color: rgba(94,209,138,.45); background: rgba(94,209,138,.08); }
   label.chk input { accent-color: var(--new); margin: 0; }
-  label.sort { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+  .bop { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: #ffb3a8; border: 1px solid rgba(255,120,100,.5);
+    background: rgba(255,90,70,.12); border-radius: 999px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; cursor: help; }
+  .card:has(.bop) { opacity: .78; }
+  label.sort {display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
   label.sort select { padding-right: 28px; }
   .controls .wrap.filters { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding-top: 0; padding-bottom: 10px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -210,6 +213,7 @@
     <button id="v-recipe" aria-pressed="false"></button>
   </div>
   <label class="chk"><input type="checkbox" id="new"> <span id="new-l"></span></label>
+  <label class="chk" id="bop-wrap"><input type="checkbox" id="hidebop" checked> <span id="bop-l"></span></label>
   <label class="sort"><span id="sort-l"></span> <select id="sort"></select></label>
 </div>
 <div class="wrap filters" id="filters"></div>
@@ -250,7 +254,8 @@ const T = {
     tips: "Item tooltips by", syncNow: "↻ Sync now", syncTip: "Opens GitHub: press 'Run workflow' (owner only)",
     learned: "Learned", NEW: "NEW", skill: "Skill", character: "Character", characters: "Characters", recipesK: "Recipes",
     newK: (n) => `${n} new`, dateLocale: "en-GB",
-    sortBy: "Sort", sorts: { level: "Best first", name: "Name", quality: "Quality", new: "Newest" }, all: "All",
+    hideBop: "Hide Bind on Pickup", bopTag: "BoP", bopTip: "Binds when picked up: can't be traded, so not for sale",
+    sortBy: "Sort",sorts: { level: "Best first", name: "Name", quality: "Quality", new: "Newest" }, all: "All",
     groups: { armor: "Armor", weapon: "Weapons", enhance: "Item enhancements", tool: "Rods & keys", material: "Materials", other: "Other" },
     armorT: { plate: "Plate", mail: "Mail", leather: "Leather", cloth: "Cloth", shield: "Shields", misc: "Other" },
     slots: { head: "Head", shoulder: "Shoulders", chest: "Chest", waist: "Waist", legs: "Legs", feet: "Feet", wrist: "Wrists",
@@ -273,7 +278,8 @@ const T = {
     tips: "Підказки предметів від", syncNow: "↻ Оновити зараз", syncTip: "Відкриває GitHub: натисніть 'Run workflow' (лише власник)",
     learned: "Вивчено", NEW: "НОВЕ", skill: "Навичка", character: "Персонаж", characters: "Персонажі", recipesK: "Рецепти",
     newK: (n) => `${n} ${ukPlural(n, "новий", "нові", "нових")}`, dateLocale: "uk-UA",
-    sortBy: "Сортування", sorts: { level: "Найкращі спершу", name: "За назвою", quality: "За якістю", new: "Нові спершу" }, all: "Усе",
+    hideBop: "Сховати BoP (не на продаж)", bopTag: "BoP", bopTip: "Прив'язується при підбиранні: передати не можна, тому не продається",
+    sortBy: "Сортування",sorts: { level: "Найкращі спершу", name: "За назвою", quality: "За якістю", new: "Нові спершу" }, all: "Усе",
     groups: { armor: "Обладунки", weapon: "Зброя", enhance: "Покращення спорядження", tool: "Жезли й ключі", material: "Матеріали", other: "Інше" },
     armorT: { plate: "Латні", mail: "Кольчужні", leather: "Шкіряні", cloth: "Тканинні", shield: "Щити", misc: "Інше" },
     slots: { head: "Голова", shoulder: "Плечі", chest: "Груди", waist: "Пояс", legs: "Ноги", feet: "Ступні", wrist: "Зап'ястя",
@@ -316,7 +322,7 @@ const profNames = [...new Set(D.characters.flatMap(c => c.professions.map(p => p
 const single = D.characters.length === 1;
 
 // ---- state, kept in the URL so filtered views can be shared ----
-const state = { q: "", char: "", prof: "", view: "char", onlyNew: false, g: "", armor: "", slot: "", weapon: "", hands: "", sort: "level" };
+const state = { q: "", char: "", prof: "", view: "char", onlyNew: false, showBop: false, g: "", armor: "", slot: "", weapon: "", hands: "", sort: "level" };
 const FILTER_KEYS = ["g", "armor", "slot", "weapon", "hands"];
 const SORTS = ["level", "name", "quality", "new"];
 function readHash() {
@@ -324,6 +330,7 @@ function readHash() {
   state.q = h.get("q") || ""; state.char = h.get("char") || ""; state.prof = h.get("prof") || "";
   state.view = h.get("view") === "recipe" ? "recipe" : "char"; state.onlyNew = h.get("new") === "1";
   for (const k of FILTER_KEYS) state[k] = h.get(k) || "";
+  state.showBop = h.get("bop") === "1";
   state.sort = SORTS.includes(h.get("sort")) ? h.get("sort") : "level";
   if (h.get("lang") === "uk" || h.get("lang") === "en") lang = h.get("lang");
 }
@@ -332,6 +339,7 @@ function writeHash() {
   if (state.q) h.set("q", state.q); if (state.char) h.set("char", state.char); if (state.prof) h.set("prof", state.prof);
   if (state.view === "recipe") h.set("view", "recipe"); if (state.onlyNew) h.set("new", "1");
   for (const k of FILTER_KEYS) if (state[k]) h.set(k, state[k]);
+  if (state.showBop) h.set("bop", "1");
   if (state.sort !== "level") h.set("sort", state.sort);
   h.set("lang", lang);
   history.replaceState(null, "", "#" + h);
@@ -376,6 +384,9 @@ function chrome() {
   $("char").hidden = single; $("prof").hidden = profNames.length < 2; $("views").hidden = single;
   $("v-char").textContent = t("byChar"); $("v-recipe").textContent = t("who"); $("new-l").textContent = t("newOnly");
   $("sort-l").textContent = t("sortBy");
+  $("bop-l").textContent = t("hideBop"); $("bop-wrap").title = t("bopTip");
+  $("hidebop").checked = !state.showBop;
+  $("bop-wrap").hidden = !Object.values(D.recipes).some(r => r.bind === "bop");
   $("sort").innerHTML = SORTS.map(s => `<option value="${s}">${esc(t("sorts")[s])}</option>`).join("");
   $("sort").value = state.sort;
   $("foot").innerHTML = `${t("synced")} · ${t("tips")} <a href="https://www.wowhead.com" rel="noopener">Wowhead</a>` +
@@ -396,6 +407,10 @@ $("l-uk").addEventListener("click", setLang("uk"));
 $("l-en").addEventListener("click", setLang("en"));
 addEventListener("hashchange", () => { readHash(); render(); });
 $("sort").addEventListener("change", update(() => state.sort = $("sort").value));
+$("hidebop").addEventListener("change", update(() => state.showBop = !$("hidebop").checked));
+// Bind on Pickup items can't be traded, so they are hidden unless asked for.
+const isBop = (rid) => D.recipes[rid]?.bind === "bop";
+const bopOk = (rid) => state.showBop || !isBop(rid);
 // Filter chips: click to choose, click again to clear. A new group clears its sub-filters.
 $("filters").addEventListener("click", (e) => {
   const b = e.target.closest("[data-k]"); if (!b) return;
@@ -431,7 +446,7 @@ function textMatcher() {
 }
 function matcher() {
   const text = textMatcher();
-  return (rid) => catMatch(rid) && text(rid);
+  return (rid) => bopOk(rid) && catMatch(rid) && text(rid);
 }
 
 // The filter bar, with how many recipes each choice would show.
@@ -443,7 +458,7 @@ function renderFilters() {
     for (const p of c.professions) {
       if (state.prof && p.name !== state.prof) continue;
       for (const tier of p.tiers) for (const rid of tier.recipes)
-        if (text(rid) && (!state.onlyNew || isNew(c.key, rid))) base.add(rid);
+        if (bopOk(rid) && text(rid) && (!state.onlyNew || isNew(c.key, rid))) base.add(rid);
     }
   }
   const count = (skip, pick) => { const n = {}; for (const rid of base) if (catMatch(rid, skip)) { const v = pick(catOf(rid)); if (v != null) n[v] = (n[v] || 0) + 1; } return n; };
@@ -490,8 +505,10 @@ function recipeLi(rid, { badge, who }) {
     ? `<a class="rg" href="${D.wowhead}/item=${id}" target="_blank" rel="noopener"><b>${q}</b>${hl(tr(n))}</a>`
     : `<span class="rg"><b>${q}</b>${hl(tr(n))}</span>`).join("")}</div>` : "";
   const ico = r.icon ? `<img class="ico" loading="lazy" alt="" src="${iconUrl(r.icon)}">` : `<span class="ico">${esc(shown[0] || "?")}</span>`;
-  const b = badge ? `<span class="badge" title="${t("learned")} ${esc(badge)}">${t("NEW")}</span>` : "";
-  const order = D.discord ? `<a class="order" href="${esc(D.discord.url)}" target="_blank" rel="noopener" data-order="${rid}" aria-label="${esc(t("order") + ": " + shown)}">${DISCORD_SVG}${esc(t("order"))}</a>` : "";
+  const b = (badge ? `<span class="badge" title="${t("learned")} ${esc(badge)}">${t("NEW")}</span>` : "") +
+    (r.bind === "bop" ? `<span class="bop" title="${esc(t("bopTip"))}">${t("bopTag")}</span>` : "");
+  // BoP items can't be sold, so they get no Order button.
+  const order = D.discord && r.bind !== "bop" ?`<a class="order" href="${esc(D.discord.url)}" target="_blank" rel="noopener" data-order="${rid}" aria-label="${esc(t("order") + ": " + shown)}">${DISCORD_SVG}${esc(t("order"))}</a>` : "";
   return `<li class="card${badge ? " is-new" : ""}">${ico}<div class="rn"><a class="q${r.quality ?? ""}" href="${href}" target="_blank" rel="noopener">${hl(shown)}</a>${qty}${b}${orig}${reag}${who || ""}</div>${order}</li>`;
 }
 
