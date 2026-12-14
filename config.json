@@ -1,0 +1,24 @@
+{
+  "title": {
+    "en": "Arcanite Rain",
+    "uk": "Арканітовий дощ"
+  },
+  "region": "eu",
+  "professions": [
+    164
+  ],
+  "wowhead": "https://www.wowhead.com/forever",
+  "discord": {
+    "userId": "408372800840007690",
+    "username": ""
+  },
+  "characters": [
+    {
+      "name": "Illuminat Beerserker",
+      "specialization": {
+        "en": "Armorsmith",
+        "uk": "Майстер обладунків"
+      }
+    }
+  ]
+}

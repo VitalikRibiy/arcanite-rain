@@ -1,0 +1,7 @@
+site/
+node_modules/
+.env
+local.json
+.auto-sync-state.json
+auto-sync.log
+scripts/auto-sync-hidden.vbs

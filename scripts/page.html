@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{TITLE}}">
+<meta name="theme-color" content="#0e0c12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0c12; --card: rgba(255,255,255,.035); --card-hi: rgba(255,255,255,.06);
+    --line: rgba(232,193,112,.14); --line-soft: rgba(255,255,255,.07);
+    --text: #ece4d6; --muted: #9d927f; --gold: #e8c170; --gold-hi: #fbe3a8;
+    --arcane: #a98bff; --arcane-deep: #5b3fd1; --ember: #ff8a3d; --new: #5ed18a; --link: #f3dba2;
+    --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--text); min-height: 100vh;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(1100px 520px at 50% -140px, rgba(91,63,209,.32), transparent 70%),
+      radial-gradient(900px 600px at 50% 115%, rgba(255,120,40,.10), transparent 70%),
+      var(--bg);
+    background-attachment: fixed; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; overflow: hidden; padding: 38px 0 26px; }
+  .rain { position: absolute; inset: 0; pointer-events: none;
+    mask-image: linear-gradient(to bottom, #000 30%, transparent 95%); -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 95%); }
+  .rain i { position: absolute; top: -120px; width: 1.5px; border-radius: 2px;
+    background: linear-gradient(to bottom, transparent, rgba(169,139,255,.85));
+    box-shadow: 0 0 6px rgba(169,139,255,.6); animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(520px); } }
+  @media (prefers-reduced-motion: reduce) { .rain i { animation: none; opacity: 0; } }
+  .hero-top { position: relative; display: flex; gap: 16px; align-items: flex-start; }
+  .hero-top .t { flex: 1; min-width: 0; }
+  .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--arcane); font-weight: 600; }
+  h1 { margin: 6px 0 0; font: 700 clamp(38px, 6vw, 58px)/1 var(--serif); letter-spacing: .5px;
+    background: linear-gradient(180deg, var(--gold-hi) 10%, var(--gold) 55%, #b07a2c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 14px rgba(232,193,112,.18)); }
+  .alt { margin-top: 8px; font: 600 20px/1.2 var(--serif); color: var(--muted); letter-spacing: .3px; }
+
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(0,0,0,.35); border: 1px solid var(--line-soft); flex: none; }
+  .seg button { background: transparent; color: var(--muted); border: 0; padding: 7px 14px; border-radius: 999px;
+    font: 600 13px system-ui, sans-serif; cursor: pointer; transition: color .15s, background .15s; }
+  .seg button:hover { color: var(--text); }
+  .seg button[aria-pressed=true] { background: linear-gradient(180deg, rgba(232,193,112,.22), rgba(232,193,112,.08)); color: var(--gold-hi);
+    box-shadow: inset 0 0 0 1px rgba(232,193,112,.35); }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .stats { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); font-variant-numeric: lining-nums; gap: 10px; margin-top: 26px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; backdrop-filter: blur(4px); }
+  .stat .k { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { margin-top: 4px; font: 650 19px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); font-variant-numeric: tabular-nums; }
+  .stat .v.name { font: 700 22px/1.15 var(--serif); }
+  .stat .v small { font: 500 13px system-ui, sans-serif; color: var(--arcane); margin-left: 6px; }
+  .meter { height: 6px; margin-top: 8px; border-radius: 6px; background: rgba(255,255,255,.07); overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--ember), var(--gold)); box-shadow: 0 0 10px rgba(255,138,61,.5); }
+
+  /* ---------- controls ---------- */
+  .controls { position: sticky; top: 0; z-index: 5; background: rgba(14,12,18,.82); backdrop-filter: blur(10px);
+    border-block: 1px solid var(--line-soft); }
+  .controls .wrap { padding-block: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .search { position: relative; flex: 1 1 240px; min-width: 0; }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+  input[type=search], select { width: 100%; background: rgba(255,255,255,.04); color: var(--text); border: 1px solid var(--line-soft);
+    border-radius: 999px; padding: 9px 14px; font: inherit; }
+  input[type=search] { padding-left: 36px; }
+  input[type=search]::placeholder { color: #7d7465; }
+  select { width: auto; }
+  label.chk { color: var(--muted); font-size: 14px; display: inline-flex; gap: 8px; align-items: center; cursor: pointer; user-select: none;
+    padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line-soft); }
+  label.chk:has(input:checked) { color: var(--new); border-color: rgba(94,209,138,.45); background: rgba(94,209,138,.08); }
+  label.chk input { accent-color: var(--new); margin: 0; }
+
+  /* ---------- content ---------- */
+  main { padding-top: 10px; padding-bottom: 70px; }
+  .char { margin-top: 24px; }
+  .char > h2 { font: 700 26px/1.2 var(--serif); margin: 0 0 10px; }
+  .char > h2 small { color: var(--muted); font: 400 13px system-ui, sans-serif; margin-left: 8px; }
+  .prof { margin: 16px 0 26px; }
+  .prof-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; }
+  .chip { white-space: nowrap; }
+  .prof-h img { width: 40px; height: 40px; border-radius: 9px; border: 1px solid rgba(232,193,112,.5); box-shadow: 0 0 0 3px rgba(0,0,0,.4), 0 4px 18px rgba(255,138,61,.25); }
+  .prof-h h3 { margin: 0; font: 700 26px/1.1 var(--serif); color: var(--gold); }
+  .prof-h .count { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .chip { display: inline-block; font: 600 12px/1.6 system-ui, sans-serif; color: #d9ccff; letter-spacing: .02em;
+    background: linear-gradient(180deg, rgba(169,139,255,.25), rgba(91,63,209,.18)); border: 1px solid rgba(169,139,255,.45);
+    border-radius: 999px; padding: 1px 10px; vertical-align: middle; }
+  .tier { margin-top: 14px; }
+  .tier > summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: center; padding: 6px 2px; color: var(--text); font-weight: 600; }
+  .tier > summary::-webkit-details-marker { display: none; }
+  .tier > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+  .tier[open] > summary::before { transform: rotate(90deg); }
+  .tier > summary .n { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: auto; }
+
+  ul.recipes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+  .card { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02)); border: 1px solid var(--line-soft);
+    transition: border-color .15s, transform .15s, background .15s; }
+  .card:hover { border-color: rgba(232,193,112,.4); background: linear-gradient(180deg, rgba(232,193,112,.07), rgba(255,255,255,.02)); transform: translateY(-1px); }
+  .card.is-new { border-color: rgba(94,209,138,.4); }
+  .ico { width: 40px; height: 40px; border-radius: 8px; flex: none; background: #1c1822; border: 1px solid rgba(0,0,0,.8);
+    box-shadow: 0 0 0 1px rgba(232,193,112,.35), 0 3px 10px rgba(0,0,0,.5); }
+  span.ico { display: grid; place-items: center; color: var(--muted); font: 700 18px var(--serif); }
+  .rn { min-width: 0; flex: 1; }
+  .rn a { color: var(--link); text-decoration: none; font-weight: 600; }
+  .rn a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; } /* whole card is the link */
+  .card:hover .rn a { filter: brightness(1.2); }
+  /* item quality colours, tuned for the dark background */
+  .rn a.q0 { color: #a8a8a8; } .rn a.q1 { color: #f2f2f2; } .rn a.q2 { color: #3ee05a; }
+  .rn a.q3 { color: #4aa3ff; } .rn a.q4 { color: #c27dff; } .rn a.q5 { color: #ff9a3c; }
+  .card:has(a.q3) .ico { box-shadow: 0 0 0 1px rgba(74,163,255,.7), 0 3px 10px rgba(0,0,0,.5); }
+  .card:has(a.q4) .ico { box-shadow: 0 0 0 1px rgba(194,125,255,.8), 0 0 14px rgba(194,125,255,.35); }
+  .card:has(a.q5) .ico { box-shadow: 0 0 0 1px rgba(255,154,60,.8), 0 0 14px rgba(255,154,60,.35); }
+  .orig { color: var(--muted); font-size: 12px; margin-top: 1px; }
+  .qty { color: var(--muted); font-size: 12px; margin-left: 4px; font-weight: 400; }
+  .reag { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+  .rg { font-size: 11.5px; color: #cfc4b2; background: rgba(0,0,0,.28); border: 1px solid var(--line-soft); border-radius: 6px; padding: 1px 7px; }
+  .rg b { color: var(--gold); font-weight: 700; margin-right: 3px; }
+  a.rg { position: relative; z-index: 2; text-decoration: none; }
+  a.rg:hover { border-color: rgba(232,193,112,.5); color: var(--text); }
+  .badge { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: #0b1a11; background: var(--new); border-radius: 999px;
+    padding: 1px 7px; margin-left: 6px; vertical-align: 2px; box-shadow: 0 0 10px rgba(94,209,138,.45); }
+  .who { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .who span { font-size: 11.5px; background: rgba(169,139,255,.12); border: 1px solid rgba(169,139,255,.3); border-radius: 999px; padding: 0 8px; }
+  .empty { color: var(--muted); padding: 60px 0; text-align: center; font: 600 20px var(--serif); }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 26px 20px 34px; border-top: 1px solid var(--line-soft); }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--gold); }
+  .sync { display: inline-block; margin-left: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--gold) !important; }
+  /* ---------- order via Discord ---------- */
+  .hero-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex: none; }
+  .cta { display: inline-flex; align-items: center; gap: 9px; padding: 11px 20px; border-radius: 999px; text-decoration: none;
+    font: 700 15px system-ui, sans-serif; color: #fff; letter-spacing: .01em;
+    background: linear-gradient(180deg, #7b6bff, #5865f2 55%, #4752c4); border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 6px 22px rgba(88,101,242,.45), inset 0 1px 0 rgba(255,255,255,.25); transition: transform .15s, box-shadow .15s; }
+  .cta:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(88,101,242,.6), inset 0 1px 0 rgba(255,255,255,.25); }
+  .cta svg, .order svg { width: 18px; height: 18px; flex: none; }
+  .order { position: relative; z-index: 2; align-self: center; flex: none; display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border-radius: 999px; text-decoration: none; font: 600 12.5px system-ui, sans-serif;
+    color: #c9ceff; background: rgba(88,101,242,.14); border: 1px solid rgba(88,101,242,.45); transition: background .15s, color .15s; }
+  .order svg { width: 14px; height: 14px; }
+  .order:hover { background: #5865f2; color: #fff; border-color: #5865f2; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; z-index: 20; pointer-events: none;
+    max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: #1f1b2b; color: var(--text);
+    border: 1px solid rgba(88,101,242,.6); box-shadow: 0 12px 34px rgba(0,0,0,.55); font-size: 14px; transition: opacity .2s, transform .2s; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 560px) { .hero-top { flex-wrap: wrap; } .hero-actions { flex-direction: row-reverse; width: 100%; justify-content: space-between; align-items: center; } }
+  mark { background: rgba(232,193,112,.32); color: inherit; border-radius: 3px; padding: 0 1px; }
+  @media (max-width: 560px) {
+    .hero { padding-top: 24px; } .stats { grid-template-columns: 1fr 1fr; } .stat .v { font-size: 19px; }
+    ul.recipes { grid-template-columns: 1fr; } .prof-h h3 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="rain" id="rain" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="hero-top">
+      <div class="t">
+        <div class="eyebrow" id="eyebrow"></div>
+        <h1 id="h1">{{TITLE}}</h1>
+        <div class="alt" id="alt"></div>
+      </div>
+      <div class="hero-actions">
+        <div class="seg" role="group" aria-label="Language / Мова">
+          <button id="l-uk" lang="uk" aria-pressed="false">УКР</button>
+          <button id="l-en" lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="cta" id="order-main" target="_blank" rel="noopener" data-order="" hidden></a>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+<div class="controls"><div class="wrap">
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" id="q" autocomplete="off">
+  </div>
+  <select id="char"></select>
+  <select id="prof"></select>
+  <div class="seg" role="group" id="views">
+    <button id="v-char" aria-pressed="true"></button>
+    <button id="v-recipe" aria-pressed="false"></button>
+  </div>
+  <label class="chk"><input type="checkbox" id="new"> <span id="new-l"></span></label>
+</div></div>
+<main class="wrap" id="out"></main>
+<footer id="foot"></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="data" type="application/json">{{DATA}}</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const NEW_DAYS = 14;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// Arcanite rain
+(() => {
+  const r = $("rain"); let h = "";
+  for (let i = 0; i < 46; i++) {
+    const len = 40 + Math.random() * 90;
+    h += `<i style="left:${(Math.random() * 100).toFixed(2)}%;height:${len.toFixed(0)}px;opacity:${(.15 + Math.random() * .45).toFixed(2)};` +
+      `animation-duration:${(2.2 + Math.random() * 2.8).toFixed(2)}s;animation-delay:-${(Math.random() * 5).toFixed(2)}s"></i>`;
+  }
+  r.innerHTML = h;
+})();
+
+// ---- languages ----
+const ukPlural = (n, one, few, many) => {
+  const a = n % 10, b = n % 100;
+  return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
+};
+const T = {
+  en: {
+    search: "Search recipes or reagents…", allChars: "All characters", allProfs: "All professions",
+    byChar: "By character", who: "Who can craft", newOnly: "New only", noMatch: "No recipes match.",
+    noNew: `Nothing learned in the last ${NEW_DAYS} days.`, recipes: (n) => `${n} recipe${n === 1 ? "" : "s"}`,
+    of: (a, b) => `${a} of ${b}`, updated: "Updated", synced: "Recipes from the Profession Master addon",
+    tips: "Item tooltips by", syncNow: "↻ Sync now", syncTip: "Opens GitHub: press 'Run workflow' (owner only)",
+    learned: "Learned", NEW: "NEW", skill: "Skill", character: "Character", characters: "Characters", recipesK: "Recipes",
+    newK: (n) => `${n} new`, dateLocale: "en-GB",
+    order: "Order", orderMain: "Order via Discord", orderTip: "Opens Discord; the order text is copied for you",
+    msgOne: (name, url) => `Hi! I'd like to order: ${name}${url ? " (" + url + ")" : ""}. My character: `,
+    msgAny: "Hi! I'd like to order something from Arcanite Rain. My character: ",
+    copied: "Order text copied. Paste it into the Discord chat (Ctrl+V).",
+  },
+  uk: {
+    search: "Пошук рецептів або реагентів…", allChars: "Усі персонажі", allProfs: "Усі професії",
+    byChar: "За персонажем", who: "Хто може створити", newOnly: "Лише нові", noMatch: "Рецептів не знайдено.",
+    noNew: `За останні ${NEW_DAYS} днів нових рецептів немає.`, recipes: (n) => `${n} ${ukPlural(n, "рецепт", "рецепти", "рецептів")}`,
+    of: (a, b) => `${a} з ${b}`, updated: "Оновлено", synced: "Рецепти з аддона Profession Master",
+    tips: "Підказки предметів від", syncNow: "↻ Оновити зараз", syncTip: "Відкриває GitHub: натисніть 'Run workflow' (лише власник)",
+    learned: "Вивчено", NEW: "НОВЕ", skill: "Навичка", character: "Персонаж", characters: "Персонажі", recipesK: "Рецепти",
+    newK: (n) => `${n} ${ukPlural(n, "новий", "нові", "нових")}`, dateLocale: "uk-UA",
+    order: "Замовити", orderMain: "Замовити в Discord", orderTip: "Відкриває Discord; текст замовлення скопіюється сам",
+    msgOne: (name, url) => `Привіт! Хочу замовити: ${name}${url ? " (" + url + ")" : ""}. Мій персонаж: `,
+    msgAny: "Привіт! Хочу дещо замовити в «Арканітовому дощі». Мій персонаж: ",
+    copied: "Текст замовлення скопійовано. Вставте його в чат Discord (Ctrl+V).",
+  },
+};
+const pickLang = () => {
+  const h = new URLSearchParams(location.hash.slice(1)).get("lang");
+  if (h === "uk" || h === "en") return h;
+  try { const s = localStorage.getItem("lang"); if (s === "uk" || s === "en") return s; } catch {}
+  return /^(uk|ru|be)/i.test(navigator.language || "") ? "uk" : "en";
+};
+let lang = pickLang();
+const t = (k) => T[lang][k];
+const tr = (s) => (lang === "uk" && D.uk[s]) || s;               // game name in the current language
+const L = (v) => v && typeof v === "object" ? v[lang] || v.en : v; // {en, uk} config values
+
+const iconUrl = (i) => `https://wow.zamimg.com/images/wow/icons/large/${i}.jpg`;
+const PROF_ICONS = { 164: "trade_blacksmithing", 186: "trade_mining", 165: "trade_leatherworking", 171: "trade_alchemy",
+  197: "trade_tailoring", 202: "trade_engineering", 333: "trade_engraving", 185: "inv_misc_food_15" };
+const cutoff = new Date(Date.now() - NEW_DAYS * 864e5).toISOString().slice(0, 10);
+const learnedOn = (ck, rid) => D.learned[ck + ":" + rid];
+const isNew = (ck, rid) => (learnedOn(ck, rid) || "") >= cutoff;
+const allIds = new Set(D.characters.flatMap(c => c.professions.flatMap(p => p.tiers.flatMap(t => t.recipes))));
+const newCount = D.characters.reduce((n, c) => n + c.professions.reduce((m, p) => m + p.tiers.reduce((k, tier) => k + tier.recipes.filter(r => isNew(c.key, r)).length, 0), 0), 0);
+const profNames = [...new Set(D.characters.flatMap(c => c.professions.map(p => p.name)))].sort();
+const single = D.characters.length === 1;
+
+// ---- state, kept in the URL so filtered views can be shared ----
+const state = { q: "", char: "", prof: "", view: "char", onlyNew: false };
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  state.q = h.get("q") || ""; state.char = h.get("char") || ""; state.prof = h.get("prof") || "";
+  state.view = h.get("view") === "recipe" ? "recipe" : "char"; state.onlyNew = h.get("new") === "1";
+  if (h.get("lang") === "uk" || h.get("lang") === "en") lang = h.get("lang");
+}
+function writeHash() {
+  const h = new URLSearchParams();
+  if (state.q) h.set("q", state.q); if (state.char) h.set("char", state.char); if (state.prof) h.set("prof", state.prof);
+  if (state.view === "recipe") h.set("view", "recipe"); if (state.onlyNew) h.set("new", "1");
+  h.set("lang", lang);
+  history.replaceState(null, "", "#" + h);
+}
+
+// ---- static texts (redrawn on language switch) ----
+function chrome() {
+  document.documentElement.lang = lang;
+  const title = L(D.title), other = D.title[lang === "uk" ? "en" : "uk"];
+  document.title = title;
+  $("h1").textContent = title;
+  $("alt").textContent = other && other !== title ? other : "";
+  const ruleset = single && D.characters[0].realm;
+  $("eyebrow").textContent = ["WoW Forever", (D.region || "").toUpperCase(), ruleset].filter(Boolean).join(" · ");
+
+  const built = new Date(D.builtAt).toLocaleString(t("dateLocale"), { dateStyle: "medium", timeStyle: "short" });
+  const stat = (k, v, extra = "", cls = "") => `<div class="stat"><div class="k">${esc(k)}</div><div class="v ${cls}">${v}</div>${extra}</div>`;
+  let s = "";
+  if (single) {
+    const c = D.characters[0], p = c.professions[0], spec = L(c.spec) || p?.spec;
+    s += stat(t("character"), esc(c.name), "", "name");
+    const tier = p?.tiers[0];
+    if (tier?.max) s += stat(`${tr(p.name)}${spec ? " · " + tr(spec) : ""}`, `${tier.skill} <small style="color:var(--muted)">/ ${tier.max}</small>`,
+      `<div class="meter"><i style="width:${Math.round(100 * tier.skill / tier.max)}%"></i></div>`);
+  } else {
+    s += stat(t("characters"), D.characters.length);
+  }
+  s += stat(t("recipesK"), allIds.size + (newCount ? `<small style="color:var(--new)">+${esc(t("newK")(newCount))}</small>` : ""));
+  s += stat(t("updated"), `<span style="font-size:15px">${esc(built)}</span>`);
+  $("stats").innerHTML = s;
+
+  $("l-uk").setAttribute("aria-pressed", lang === "uk"); $("l-en").setAttribute("aria-pressed", lang === "en");
+  if (D.discord) {
+    const m = $("order-main");
+    m.hidden = false; m.href = D.discord.url; m.title = t("orderTip");
+    m.innerHTML = DISCORD_SVG + esc(t("orderMain"));
+  }
+  $("q").placeholder = t("search"); $("q").setAttribute("aria-label", t("search"));
+  $("char").innerHTML = `<option value="">${t("allChars")}</option>` +
+    D.characters.map(c => `<option value="${esc(c.key)}">${esc(c.name)}</option>`).join("");
+  $("prof").innerHTML = `<option value="">${t("allProfs")}</option>` + profNames.map(p => `<option value="${esc(p)}">${esc(tr(p))}</option>`).join("");
+  $("char").hidden = single; $("prof").hidden = profNames.length < 2; $("views").hidden = single;
+  $("v-char").textContent = t("byChar"); $("v-recipe").textContent = t("who"); $("new-l").textContent = t("newOnly");
+  $("foot").innerHTML = `${t("synced")} · ${t("tips")} <a href="https://www.wowhead.com" rel="noopener">Wowhead</a>` +
+    (D.syncUrl ? ` <a class="sync" href="${esc(D.syncUrl)}" rel="noopener" title="${esc(t("syncTip"))}">${t("syncNow")}</a>` : "");
+  $("q").value = state.q; $("char").value = state.char; $("prof").value = state.prof; $("new").checked = state.onlyNew;
+  $("v-char").setAttribute("aria-pressed", state.view === "char"); $("v-recipe").setAttribute("aria-pressed", state.view === "recipe");
+}
+
+const update = (fn) => () => { fn(); writeHash(); render(); };
+$("q").addEventListener("input", update(() => state.q = $("q").value.trim()));
+$("char").addEventListener("change", update(() => state.char = $("char").value));
+$("prof").addEventListener("change", update(() => state.prof = $("prof").value));
+$("new").addEventListener("change", update(() => state.onlyNew = $("new").checked));
+$("v-char").addEventListener("click", update(() => state.view = "char"));
+$("v-recipe").addEventListener("click", update(() => state.view = "recipe"));
+const setLang = (l) => update(() => { lang = l; try { localStorage.setItem("lang", l); } catch {} });
+$("l-uk").addEventListener("click", setLang("uk"));
+$("l-en").addEventListener("click", setLang("en"));
+addEventListener("hashchange", () => { readHash(); render(); });
+
+// ---- matching: search works in both languages ----
+const words = () => state.q.toLowerCase().split(/\s+/).filter(Boolean);
+function matcher() {
+  const w = words();
+  return (rid) => {
+    if (!w.length) return true;
+    const r = D.recipes[rid]; if (!r) return false;
+    const all = [r.name, ...r.reagents.map(x => x[0])];
+    const hay = all.concat(all.map(n => D.uk[n] || "")).join(" ").toLowerCase();
+    return w.every(x => hay.includes(x));
+  };
+}
+function hl(text) {
+  const w = words().map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const s = esc(text);
+  return w.length ? s.replace(new RegExp("(" + w.join("|") + ")", "gi"), "<mark>$1</mark>") : s;
+}
+
+function recipeLi(rid, { badge, who }) {
+  const r = D.recipes[rid];
+  const href = r.item ? `${D.wowhead}/item=${r.item}` : `${D.wowhead}/search?q=${encodeURIComponent(r.name)}`;
+  const shown = tr(r.name);
+  const orig = shown !== r.name ? `<div class="orig">${hl(r.name)}</div>` : "";
+  const qty = r.qty && r.qty !== 1 ? `<span class="qty">×${esc(r.qty)}</span>` : "";
+  const reag = r.reagents.length ? `<div class="reag">${r.reagents.map(([n, q, id]) => id
+    ? `<a class="rg" href="${D.wowhead}/item=${id}" target="_blank" rel="noopener"><b>${q}</b>${hl(tr(n))}</a>`
+    : `<span class="rg"><b>${q}</b>${hl(tr(n))}</span>`).join("")}</div>` : "";
+  const ico = r.icon ? `<img class="ico" loading="lazy" alt="" src="${iconUrl(r.icon)}">` : `<span class="ico">${esc(shown[0] || "?")}</span>`;
+  const b = badge ? `<span class="badge" title="${t("learned")} ${esc(badge)}">${t("NEW")}</span>` : "";
+  const order = D.discord ? `<a class="order" href="${esc(D.discord.url)}" target="_blank" rel="noopener" data-order="${rid}" aria-label="${esc(t("order") + ": " + shown)}">${DISCORD_SVG}${esc(t("order"))}</a>` : "";
+  return `<li class="card${badge ? " is-new" : ""}">${ico}<div class="rn"><a class="q${r.quality ?? ""}" href="${href}" target="_blank" rel="noopener">${hl(shown)}</a>${qty}${b}${orig}${reag}${who || ""}</div>${order}</li>`;
+}
+
+// ---- ordering: open my Discord profile and copy a ready-made message ----
+const DISCORD_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.4C.6 9 -.3 13.6.1 18.1A19.8 19.8 0 0 0 6.1 21l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.7 19.7 0 0 0 6-2.9c.5-5.2-.8-9.8-3.6-13.7ZM8.5 15.3c-1.2 0-2.1-1-2.1-2.3s.9-2.3 2.1-2.3 2.1 1 2.1 2.3-.9 2.3-2.1 2.3Zm7 0c-1.2 0-2.1-1-2.1-2.3s.9-2.3 2.1-2.3 2.2 1 2.1 2.3c0 1.3-.9 2.3-2.1 2.3Z"/></svg>`;
+let toastTimer;
+function toast(text) {
+  const el = $("toast"); el.textContent = text; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 5000);
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-order]");
+  if (!a) return;
+  const rid = a.dataset.order, r = rid && D.recipes[rid];
+  const msg = r ? t("msgOne")(tr(r.name), r.item ? `${D.wowhead}/item=${r.item}` : "") : t("msgAny");
+  // The link itself opens Discord; copying runs alongside it.
+  navigator.clipboard?.writeText(msg).then(() => toast(t("copied")), () => {});
+});
+// Best first: highest required skill, then name
+const byName = (a, b) => (D.recipes[b].level ?? 0) - (D.recipes[a].level ?? 0) || tr(D.recipes[a].name).localeCompare(tr(D.recipes[b].name), lang);
+const profHead = (p, spec, count) =>
+  `<div class="prof-h">${PROF_ICONS[p.id] ? `<img alt="" src="${iconUrl(PROF_ICONS[p.id])}">` : ""}` +
+  `<h3>${esc(tr(p.name))}</h3>${spec ? `<span class="chip">${esc(tr(spec))}</span>` : ""}<span class="count">${esc(count)}</span></div>`;
+
+function render() {
+  chrome();
+  const match = matcher();
+  const searching = !!state.q || state.onlyNew;
+  const chars = D.characters.filter(c => !state.char || c.key === state.char);
+  let html = "", shown = 0;
+
+  if (state.view === "char" || single) {
+    for (const c of chars) {
+      let ch = "";
+      for (const p of c.professions) {
+        if (state.prof && p.name !== state.prof) continue;
+        const spec = L(c.spec) || p.spec;
+        const flat = p.tiers.length === 1;
+        let body = "", nShown = 0, nAll = 0;
+        p.tiers.forEach((tier, i) => {
+          nAll += tier.recipes.length;
+          const ids = tier.recipes.filter(rid => match(rid) && (!state.onlyNew || isNew(c.key, rid))).sort(byName);
+          if (!ids.length) return;
+          nShown += ids.length;
+          const list = `<ul class="recipes">${ids.map(rid => recipeLi(rid, { badge: isNew(c.key, rid) && learnedOn(c.key, rid) })).join("")}</ul>`;
+          body += flat ? list : `<details class="tier"${searching || i === 0 ? " open" : ""}><summary>${esc(tr(tier.name))}` +
+            `<span class="n">${tier.max ? `${tier.skill}/${tier.max} · ` : ""}${esc(t("recipes")(ids.length))}</span></summary>${list}</details>`;
+        });
+        if (!nShown) continue;
+        shown += nShown;
+        ch += `<section class="prof">${profHead(p, spec, nShown !== nAll ? t("of")(nShown, t("recipes")(nAll)) : t("recipes")(nAll))}${body}</section>`;
+      }
+      if (ch) html += `<div class="char">${single ? "" : `<h2>${esc(c.name)}${c.realm ? `<small>${esc(c.realm)}</small>` : ""}</h2>`}${ch}</div>`;
+    }
+  } else {
+    // Who can craft: one entry per recipe, listing everyone who knows it.
+    const groups = new Map();
+    for (const c of chars) for (const p of c.professions) {
+      if (state.prof && p.name !== state.prof) continue;
+      if (!groups.has(p.name)) groups.set(p.name, { p, ids: new Map() });
+      const g = groups.get(p.name).ids;
+      for (const tier of p.tiers) for (const rid of tier.recipes) {
+        if (!match(rid) || (state.onlyNew && !isNew(c.key, rid))) continue;
+        if (!g.has(rid)) g.set(rid, []);
+        g.get(rid).push(c.name);
+      }
+    }
+    for (const [, { p, ids: g }] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+      if (!g.size) continue;
+      shown += g.size;
+      const ids = [...g.keys()].sort(byName);
+      html += `<section class="prof">${profHead(p, null, t("recipes")(ids.length))}<ul class="recipes">${ids.map(rid =>
+        recipeLi(rid, { who: `<div class="who">${g.get(rid).map(n => `<span>${esc(n)}</span>`).join("")}</div>` })).join("")}</ul></section>`;
+    }
+  }
+  $("out").innerHTML = shown ? html : `<p class="empty">${state.onlyNew ? t("noNew") : t("noMatch")}</p>`;
+  if (window.$WowheadPower) $WowheadPower.refreshLinks();
+}
+
+readHash();
+render();
+</script>
+<script>const whTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: false };</script>
+<script src="https://wow.zamimg.com/js/tooltips.js" async></script>
+</body>
+</html>
