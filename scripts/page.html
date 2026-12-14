@@ -79,6 +79,22 @@
     padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line-soft); }
   label.chk:has(input:checked) { color: var(--new); border-color: rgba(94,209,138,.45); background: rgba(94,209,138,.08); }
   label.chk input { accent-color: var(--new); margin: 0; }
+  label.sort { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+  label.sort select { padding-right: 28px; }
+  .controls .wrap.filters { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding-top: 0; padding-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chips.sub { padding-left: 2px; }
+  .chips.sub::before { content: "↳"; color: var(--muted); margin-right: 2px; }
+  .fchip { font: 600 13px system-ui, sans-serif; color: var(--muted); background: rgba(255,255,255,.03); border: 1px solid var(--line-soft);
+    border-radius: 999px; padding: 5px 12px; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+  .chips.sub .fchip { font-size: 12px; padding: 3px 10px; }
+  .fchip:hover { color: var(--text); border-color: rgba(232,193,112,.35); }
+  .fchip[aria-pressed=true] { color: var(--gold-hi); background: rgba(232,193,112,.14); border-color: rgba(232,193,112,.55); }
+  .fchip .c { color: var(--muted); font-weight: 500; margin-left: 4px; font-size: .9em; }
+  .fchip[aria-pressed=true] .c { color: var(--gold); }
+  .fchip:disabled { opacity: .35; cursor: default; }
+  .kind { display: inline-block; margin-top: 3px; font-size: 11px; letter-spacing: .04em; color: #b9ad98;
+    border-left: 2px solid rgba(232,193,112,.4); padding-left: 6px; }
 
   /* ---------- content ---------- */
   main { padding-top: 10px; padding-bottom: 70px; }
@@ -194,7 +210,10 @@
     <button id="v-recipe" aria-pressed="false"></button>
   </div>
   <label class="chk"><input type="checkbox" id="new"> <span id="new-l"></span></label>
-</div></div>
+  <label class="sort"><span id="sort-l"></span> <select id="sort"></select></label>
+</div>
+<div class="wrap filters" id="filters"></div>
+</div>
 <main class="wrap" id="out"></main>
 <footer id="foot"></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -231,6 +250,16 @@ const T = {
     tips: "Item tooltips by", syncNow: "↻ Sync now", syncTip: "Opens GitHub: press 'Run workflow' (owner only)",
     learned: "Learned", NEW: "NEW", skill: "Skill", character: "Character", characters: "Characters", recipesK: "Recipes",
     newK: (n) => `${n} new`, dateLocale: "en-GB",
+    sortBy: "Sort", sorts: { level: "Best first", name: "Name", quality: "Quality", new: "Newest" }, all: "All",
+    groups: { armor: "Armor", weapon: "Weapons", enhance: "Weapon upgrades", tool: "Rods & keys", material: "Materials", other: "Other" },
+    armorT: { plate: "Plate", mail: "Mail", leather: "Leather", cloth: "Cloth", shield: "Shields", misc: "Other" },
+    slots: { head: "Head", shoulder: "Shoulders", chest: "Chest", waist: "Waist", legs: "Legs", feet: "Feet", wrist: "Wrists",
+      hands: "Hands", shield: "Shield", neck: "Neck", finger: "Ring", back: "Back", trinket: "Trinket" },
+    weapons: { axe: "Axes", mace: "Maces", sword: "Swords", dagger: "Daggers", polearm: "Polearms", staff: "Staves", fist: "Fist weapons",
+      bow: "Bows", gun: "Guns", crossbow: "Crossbows", thrown: "Thrown", other: "Other" },
+    handsT: { 1: "One-hand", 2: "Two-hand" },
+    weaponKind: (w, h) => `${h ? (h == 2 ? "Two-hand " : "One-hand ") : ""}${({ axe: "axe", mace: "mace", sword: "sword", dagger: "dagger",
+      polearm: "polearm", staff: "staff", fist: "fist weapon", bow: "bow", gun: "gun", crossbow: "crossbow", thrown: "thrown weapon" })[w] || "weapon"}`,
     order: "Order", orderMain: "Order via Discord", orderTip: "Opens Discord; the order text is copied for you",
     msgOne: (name, url) => `Hi! I'd like to order: ${name}${url ? " (" + url + ")" : ""}. My character: `,
     msgAny: "Hi! I'd like to order something from Arcanite Rain. My character: ",
@@ -244,6 +273,20 @@ const T = {
     tips: "Підказки предметів від", syncNow: "↻ Оновити зараз", syncTip: "Відкриває GitHub: натисніть 'Run workflow' (лише власник)",
     learned: "Вивчено", NEW: "НОВЕ", skill: "Навичка", character: "Персонаж", characters: "Персонажі", recipesK: "Рецепти",
     newK: (n) => `${n} ${ukPlural(n, "новий", "нові", "нових")}`, dateLocale: "uk-UA",
+    sortBy: "Сортування", sorts: { level: "Найкращі спершу", name: "За назвою", quality: "За якістю", new: "Нові спершу" }, all: "Усе",
+    groups: { armor: "Обладунки", weapon: "Зброя", enhance: "Покращення зброї", tool: "Жезли й ключі", material: "Матеріали", other: "Інше" },
+    armorT: { plate: "Латні", mail: "Кольчужні", leather: "Шкіряні", cloth: "Тканинні", shield: "Щити", misc: "Інше" },
+    slots: { head: "Голова", shoulder: "Плечі", chest: "Груди", waist: "Пояс", legs: "Ноги", feet: "Ступні", wrist: "Зап'ястя",
+      hands: "Кисті", shield: "Щит", neck: "Шия", finger: "Перстень", back: "Спина", trinket: "Аксесуар" },
+    weapons: { axe: "Сокири", mace: "Булави", sword: "Мечі", dagger: "Кинджали", polearm: "Древкова", staff: "Посохи", fist: "Кастети",
+      bow: "Луки", gun: "Рушниці", crossbow: "Арбалети", thrown: "Метальна", other: "Інше" },
+    handsT: { 1: "Одноручна", 2: "Дворучна" },
+    weaponKind: (w, h) => {
+      const [noun, g] = ({ axe: ["сокира", "f"], mace: ["булава", "f"], sword: ["меч", "m"], dagger: ["кинджал", "m"], polearm: ["древкова зброя", "f"],
+        staff: ["посох", "m"], fist: ["кастет", "m"], bow: ["лук", "m"], gun: ["рушниця", "f"], crossbow: ["арбалет", "m"], thrown: ["метальна зброя", "f"] })[w] || ["зброя", "f"];
+      const adj = h ? (h == 2 ? { m: "Дворучний ", f: "Дворучна " } : { m: "Одноручний ", f: "Одноручна " })[g] : "";
+      return adj ? adj + noun : noun[0].toUpperCase() + noun.slice(1);
+    },
     order: "Замовити", orderMain: "Замовити в Discord", orderTip: "Відкриває Discord; текст замовлення скопіюється сам",
     msgOne: (name, url) => `Привіт! Хочу замовити: ${name}${url ? " (" + url + ")" : ""}. Мій персонаж: `,
     msgAny: "Привіт! Хочу дещо замовити в «Арканітовому дощі». Мій персонаж: ",
@@ -273,17 +316,23 @@ const profNames = [...new Set(D.characters.flatMap(c => c.professions.map(p => p
 const single = D.characters.length === 1;
 
 // ---- state, kept in the URL so filtered views can be shared ----
-const state = { q: "", char: "", prof: "", view: "char", onlyNew: false };
+const state = { q: "", char: "", prof: "", view: "char", onlyNew: false, g: "", armor: "", slot: "", weapon: "", hands: "", sort: "level" };
+const FILTER_KEYS = ["g", "armor", "slot", "weapon", "hands"];
+const SORTS = ["level", "name", "quality", "new"];
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   state.q = h.get("q") || ""; state.char = h.get("char") || ""; state.prof = h.get("prof") || "";
   state.view = h.get("view") === "recipe" ? "recipe" : "char"; state.onlyNew = h.get("new") === "1";
+  for (const k of FILTER_KEYS) state[k] = h.get(k) || "";
+  state.sort = SORTS.includes(h.get("sort")) ? h.get("sort") : "level";
   if (h.get("lang") === "uk" || h.get("lang") === "en") lang = h.get("lang");
 }
 function writeHash() {
   const h = new URLSearchParams();
   if (state.q) h.set("q", state.q); if (state.char) h.set("char", state.char); if (state.prof) h.set("prof", state.prof);
   if (state.view === "recipe") h.set("view", "recipe"); if (state.onlyNew) h.set("new", "1");
+  for (const k of FILTER_KEYS) if (state[k]) h.set(k, state[k]);
+  if (state.sort !== "level") h.set("sort", state.sort);
   h.set("lang", lang);
   history.replaceState(null, "", "#" + h);
 }
@@ -326,6 +375,9 @@ function chrome() {
   $("prof").innerHTML = `<option value="">${t("allProfs")}</option>` + profNames.map(p => `<option value="${esc(p)}">${esc(tr(p))}</option>`).join("");
   $("char").hidden = single; $("prof").hidden = profNames.length < 2; $("views").hidden = single;
   $("v-char").textContent = t("byChar"); $("v-recipe").textContent = t("who"); $("new-l").textContent = t("newOnly");
+  $("sort-l").textContent = t("sortBy");
+  $("sort").innerHTML = SORTS.map(s => `<option value="${s}">${esc(t("sorts")[s])}</option>`).join("");
+  $("sort").value = state.sort;
   $("foot").innerHTML = `${t("synced")} · ${t("tips")} <a href="https://www.wowhead.com" rel="noopener">Wowhead</a>` +
     (D.syncUrl ? ` <a class="sync" href="${esc(D.syncUrl)}" rel="noopener" title="${esc(t("syncTip"))}">${t("syncNow")}</a>` : "");
   $("q").value = state.q; $("char").value = state.char; $("prof").value = state.prof; $("new").checked = state.onlyNew;
@@ -343,10 +395,31 @@ const setLang = (l) => update(() => { lang = l; try { localStorage.setItem("lang
 $("l-uk").addEventListener("click", setLang("uk"));
 $("l-en").addEventListener("click", setLang("en"));
 addEventListener("hashchange", () => { readHash(); render(); });
+$("sort").addEventListener("change", update(() => state.sort = $("sort").value));
+// Filter chips: click to choose, click again to clear. A new group clears its sub-filters.
+$("filters").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  const k = b.dataset.k, v = b.dataset.v;
+  update(() => {
+    if (k === "g") { state.g = state.g === v ? "" : v; state.armor = state.slot = state.weapon = state.hands = ""; }
+    else state[k] = state[k] === v ? "" : v;
+    if (k === "armor") state.slot = "";
+  })();
+});
 
-// ---- matching: search works in both languages ----
+// ---- matching: search works in both languages; categories from the item's type ----
 const words = () => state.q.toLowerCase().split(/\s+/).filter(Boolean);
-function matcher() {
+const catOf = (rid) => D.recipes[rid]?.cat || { group: "other" };
+function catMatch(rid, skip = "") {
+  const c = catOf(rid);
+  if (state.g && skip !== "g" && c.group !== state.g) return false;
+  if (state.armor && skip !== "armor" && skip !== "g" && c.armor !== state.armor) return false;
+  if (state.slot && skip !== "slot" && skip !== "g" && c.slot !== state.slot) return false;
+  if (state.weapon && skip !== "weapon" && skip !== "g" && c.weapon !== state.weapon) return false;
+  if (state.hands && skip !== "hands" && skip !== "g" && String(c.hands) !== state.hands) return false;
+  return true;
+}
+function textMatcher() {
   const w = words();
   return (rid) => {
     if (!w.length) return true;
@@ -355,6 +428,50 @@ function matcher() {
     const hay = all.concat(all.map(n => D.uk[n] || "")).join(" ").toLowerCase();
     return w.every(x => hay.includes(x));
   };
+}
+function matcher() {
+  const text = textMatcher();
+  return (rid) => catMatch(rid) && text(rid);
+}
+
+// The filter bar, with how many recipes each choice would show.
+function renderFilters() {
+  const text = textMatcher();
+  const base = new Set();
+  for (const c of D.characters) {
+    if (state.char && c.key !== state.char) continue;
+    for (const p of c.professions) {
+      if (state.prof && p.name !== state.prof) continue;
+      for (const tier of p.tiers) for (const rid of tier.recipes)
+        if (text(rid) && (!state.onlyNew || isNew(c.key, rid))) base.add(rid);
+    }
+  }
+  const count = (skip, pick) => { const n = {}; for (const rid of base) if (catMatch(rid, skip)) { const v = pick(catOf(rid)); if (v != null) n[v] = (n[v] || 0) + 1; } return n; };
+  const order = (obj, keys) => keys.filter(k => obj[k]);
+  const chip = (k, v, label, n) => `<button class="fchip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${state[k] === String(v)}">${esc(label)}<span class="c">${n}</span></button>`;
+
+  const groups = count("g", c => c.group);
+  let html = `<div class="chips"><button class="fchip" data-k="g" data-v="${esc(state.g)}" aria-pressed="${!state.g}">${esc(t("all"))}<span class="c">${base.size}</span></button>` +
+    order(groups, Object.keys(T.en.groups)).map(g => chip("g", g, t("groups")[g], groups[g])).join("") + `</div>`;
+  if (state.g === "armor") {
+    const types = count("armor", c => c.armor), slots = count("slot", c => c.slot);
+    html += `<div class="chips sub">${order(types, Object.keys(T.en.armorT)).map(a => chip("armor", a, t("armorT")[a], types[a])).join("")}</div>`;
+    html += `<div class="chips sub">${order(slots, Object.keys(T.en.slots)).map(s => chip("slot", s, t("slots")[s], slots[s])).join("")}</div>`;
+  }
+  if (state.g === "weapon") {
+    const kinds = count("weapon", c => c.weapon), hands = count("hands", c => c.hands);
+    html += `<div class="chips sub">${order(kinds, Object.keys(T.en.weapons)).map(w => chip("weapon", w, t("weapons")[w], kinds[w])).join("")}` +
+      ["1", "2"].filter(h => hands[h]).map(h => chip("hands", h, t("handsT")[h], hands[h])).join("") + `</div>`;
+  }
+  $("filters").innerHTML = html;
+}
+
+// Short type label on each card, e.g. "Plate · Head" / "Two-hand axe".
+function kindLabel(c) {
+  if (!c) return "";
+  if (c.group === "armor") return [t("armorT")[c.armor], t("slots")[c.slot]].filter(Boolean).join(" · ");
+  if (c.group === "weapon") return t("weaponKind")(c.weapon, c.hands);
+  return t("groups")[c.group] || "";
 }
 function hl(text) {
   const w = words().map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -366,7 +483,8 @@ function recipeLi(rid, { badge, who }) {
   const r = D.recipes[rid];
   const href = r.item ? `${D.wowhead}/item=${r.item}` : `${D.wowhead}/search?q=${encodeURIComponent(r.name)}`;
   const shown = tr(r.name);
-  const orig = shown !== r.name ? `<div class="orig">${hl(r.name)}</div>` : "";
+  const kind = kindLabel(r.cat);
+  const orig = (shown !== r.name ? `<div class="orig">${hl(r.name)}</div>` : "") + (kind ? `<span class="kind">${esc(kind)}</span>` : "");
   const qty = r.qty && r.qty !== 1 ? `<span class="qty">×${esc(r.qty)}</span>` : "";
   const reag = r.reagents.length ? `<div class="reag">${r.reagents.map(([n, q, id]) => id
     ? `<a class="rg" href="${D.wowhead}/item=${id}" target="_blank" rel="noopener"><b>${q}</b>${hl(tr(n))}</a>`
@@ -393,13 +511,25 @@ document.addEventListener("click", (e) => {
   navigator.clipboard?.writeText(msg).then(() => toast(t("copied")), () => {});
 });
 // Best first: highest required skill, then name
-const byName = (a, b) => (D.recipes[b].level ?? 0) - (D.recipes[a].level ?? 0) || tr(D.recipes[a].name).localeCompare(tr(D.recipes[b].name), lang);
+// Sorting (the "Sort" menu). Name order follows the language shown.
+const newestDate = {};
+for (const [k, d] of Object.entries(D.learned)) { const rid = k.split(":").pop(); if (!newestDate[rid] || d > newestDate[rid]) newestDate[rid] = d; }
+const byLevel = (a, b) => (D.recipes[b].level ?? 0) - (D.recipes[a].level ?? 0);
+const byTitle = (a, b) => tr(D.recipes[a].name).localeCompare(tr(D.recipes[b].name), lang);
+const SORTERS = {
+  level: (a, b) => byLevel(a, b) || byTitle(a, b),
+  name: byTitle,
+  quality: (a, b) => (D.recipes[b].quality ?? 0) - (D.recipes[a].quality ?? 0) || byLevel(a, b) || byTitle(a, b),
+  new: (a, b) => (newestDate[b] || "").localeCompare(newestDate[a] || "") || byLevel(a, b) || byTitle(a, b),
+};
+const byName = (a, b) => SORTERS[state.sort](a, b);
 const profHead = (p, spec, count) =>
   `<div class="prof-h">${PROF_ICONS[p.id] ? `<img alt="" src="${iconUrl(PROF_ICONS[p.id])}">` : ""}` +
   `<h3>${esc(tr(p.name))}</h3>${spec ? `<span class="chip">${esc(tr(spec))}</span>` : ""}<span class="count">${esc(count)}</span></div>`;
 
 function render() {
   chrome();
+  renderFilters();
   const match = matcher();
   const searching = !!state.q || state.onlyNew;
   const chars = D.characters.filter(c => !state.char || c.key === state.char);

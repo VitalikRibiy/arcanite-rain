@@ -49,6 +49,25 @@ const savedFile = await findSaved();
 const saved = await readFile(savedFile, "utf8");
 const pmData = readLuaAssignment(saved, "PM_Data") || {};
 const pmSpecs = readLuaAssignment(saved, "PM_Specializations") || {};
+const pmSkills = readLuaAssignment(saved, "PM_Skills") || {}; // the addon's item info per recipe: class, subclass, slot
+
+// Blizzard item class/subclass/slot -> the page's categories
+const ARMOR = { 0: "misc", 1: "cloth", 2: "leather", 3: "mail", 4: "plate", 6: "shield" };
+const SLOT = { INVTYPE_HEAD: "head", INVTYPE_SHOULDER: "shoulder", INVTYPE_CHEST: "chest", INVTYPE_ROBE: "chest",
+  INVTYPE_WAIST: "waist", INVTYPE_LEGS: "legs", INVTYPE_FEET: "feet", INVTYPE_WRIST: "wrist", INVTYPE_HAND: "hands",
+  INVTYPE_SHIELD: "shield", INVTYPE_NECK: "neck", INVTYPE_FINGER: "finger", INVTYPE_CLOAK: "back", INVTYPE_TRINKET: "trinket" };
+const WEAPON = { 0: ["axe", 1], 1: ["axe", 2], 4: ["mace", 1], 5: ["mace", 2], 7: ["sword", 1], 8: ["sword", 2], 15: ["dagger", 1],
+  6: ["polearm", 2], 10: ["staff", 2], 13: ["fist", 1], 2: ["bow", 2], 3: ["gun", 2], 18: ["crossbow", 2], 16: ["thrown", 1] };
+function categorize(info, name) {
+  if (!info) return { group: "other" };
+  const { classId: c, subclassId: sc, equipLoc } = info;
+  if (/\b(Rod|Key)$/i.test(name) || c === 13) return { group: "tool" };          // enchanting rods, skeleton keys
+  if (c === 4) return { group: "armor", armor: ARMOR[sc] || "misc", slot: SLOT[equipLoc] || null };
+  if (c === 2) { const [weapon, hands] = WEAPON[sc] || ["other", null]; return { group: "weapon", weapon, hands }; }
+  if (c === 0 && (sc === 6 || sc === 8)) return { group: "enhance" };              // stones, spikes, spurs, chains
+  if (c === 7) return { group: "material" };                                         // grinding stones, parts
+  return { group: "other" };
+}
 const skillsDb = readLuaAssignment(
   await readFile(path.join(wowPath, "Interface/AddOns/ProfessionMaster/models/skills/forever.lua"), "utf8"), "foreverSkills");
 
@@ -162,6 +181,7 @@ for (const id of allIds) {
     spell: Number(id),
     qty: s.itemAmount || 1,
     level: s.d?.[0] ?? null,
+    cat: categorize(pmSkills[id], info.name || ""),
     reagents: Object.entries(s.reagents || {})
       .map(([rid, n]) => [wh[`item:${rid}`]?.name || `#${rid}`, n, Number(rid)])
       .sort((a, b) => b[1] - a[1]),
