@@ -30,12 +30,13 @@ try {
   run(process.execPath, [path.join(ROOT, "scripts", "import-addon.mjs")]);
   await writeFile(STATE, JSON.stringify({ mtime: newest }));
 
-  if (!run("git", ["status", "--porcelain", "data"]).trim()) { await log("no recipe changes"); process.exit(0); }
   run("git", ["add", "data"]);
+  // Only real content changes count (line-ending rewrites on Windows do not).
+  try { run("git", ["diff", "--cached", "--quiet", "--", "data"]); await log("no recipe changes"); process.exit(0); } catch {}
   run("git", ["commit", "-m", `Recipes updated ${new Date().toISOString().slice(0, 16).replace("T", " ")}`]);
   run("git", ["push"]);
   await log("pushed new recipes");
 } catch (e) {
-  await log(`error: ${(e.stderr || e.message || e).toString().trim()}`);
+  await log(`error: ${[e.message, e.stdout, e.stderr].filter(Boolean).join(" | ").trim()}`);
   process.exit(1);
 }
