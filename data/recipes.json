@@ -118,6 +118,7 @@
         1252344,
         1252346,
         1252365,
+        1292953,
         1302598
        ]
       }
@@ -222,6 +223,7 @@
   "1252344": "Enriched Thorium Breastplate",
   "1252346": "Enriched Thorium Helm",
   "1252365": "Bold Dirk",
+  "1292953": "Justice Legguards",
   "1302598": "Rough Copper Chain Boots"
  },
  "firstSeen": {
@@ -246,6 +248,7 @@
   "illuminat-beerserker:1252344": "initial",
   "illuminat-beerserker:1252346": "initial",
   "illuminat-beerserker:1252365": "initial",
+  "illuminat-beerserker:1292953": "2026-12-18",
   "illuminat-beerserker:1302598": "initial",
   "illuminat-beerserker:14379": "2026-12-14",
   "illuminat-beerserker:16639": "initial",
